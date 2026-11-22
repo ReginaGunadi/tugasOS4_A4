@@ -1,37 +1,312 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include "iolib.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <time.h>
+#ifdef _WIN32 // Untuk keperluan mencari directory pada Windows/Linux
+#include <direct.h>
+#endif
+
+// Snapshot metrik perangkat blok untuk menghitung delta "Sesudah".
+typedef struct
+{
+    int valid;
+    char dev_name[64];
+    unsigned long long write_ios;
+    unsigned long long write_merges;
+    unsigned long long write_sectors;
+} block_snap_t;
+
+static block_snap_t g_prev_block = {0};
+static int g_run_id = 0;
+static char g_csv_path[512] = {0};
+static char g_csv_scenario[128] = {0};
+static int g_csv_header_printed = 0;
+
+// Pastikan direktori output tersedia.
+static void ensure_dir_exists(const char *dir)
+{
+    struct stat st;
+    if (!dir || dir[0] == '\0') return;
+    if (stat(dir, &st) != 0) {
+#ifdef _WIN32 // untuk Windows
+        _mkdir(dir);
+#else // untuk Linux
+        mkdir(dir, 0755);
+#endif
+    }
+}
+
+// Normalisasi nama loop device dari "/dev/loop0" atau "loop0" menjadi "loop0".
+static void normalize_dev_name(const char *device, char *out, size_t out_sz)
+{
+    if (!device || device[0] == '\0')
+    {
+        snprintf(out, out_sz, "loop0");
+        return;
+    }
+    const char *slash = strrchr(device, '/');
+    const char *name = slash ? slash + 1 : device;
+    snprintf(out, out_sz, "%s", name);
+}
+
+// Baca nilai Dirty: dan Writeback: (dalam kB) dari /proc/meminfo.
+static int read_meminfo_dirty_wb(long *dirty_kb, long *writeback_kb)
+{
+    FILE *fp = fopen("/proc/meminfo", "r");
+    if (!fp)
+        return -1;
+
+    char line[256];
+    int got_dirty = 0, got_wb = 0;
+    while (fgets(line, sizeof(line), fp))
+    {
+        if (sscanf(line, "Dirty: %ld kB", dirty_kb) == 1)
+        {
+            got_dirty = 1;
+        }
+        else if (sscanf(line, "Writeback: %ld kB", writeback_kb) == 1)
+        {
+            got_wb = 1;
+        }
+        if (got_dirty && got_wb)
+            break;
+    }
+
+    fclose(fp);
+    return (got_dirty && got_wb) ? 0 : -1;
+}
+
+// Baca write ios, write merges, dan write sectors dari /sys/block/<dev>/stat.
+static int read_block_write_stats(const char *dev_name,
+                                  unsigned long long *w_ios,
+                                  unsigned long long *w_merges,
+                                  unsigned long long *w_sectors)
+{
+    char path[256];
+    snprintf(path, sizeof(path), "/sys/block/%s/stat", dev_name);
+
+    FILE *fp = fopen(path, "r");
+    if (!fp)
+        return -1;
+
+    unsigned long long r_ios, r_merges, r_sectors, r_ticks;
+    int n = fscanf(fp, "%llu %llu %llu %llu %llu %llu %llu",
+                   &r_ios, &r_merges, &r_sectors, &r_ticks,
+                   w_ios, w_merges, w_sectors);
+    fclose(fp);
+    return (n == 7) ? 0 : -1;
+}
+
+// Jalankan perintah shell dan tulis hasilnya ke file spesifikasi lingkungan.
+static void append_cmd_section(FILE *fp, const char *title, const char *cmd)
+{
+    fprintf(fp, "--- %s ---\n", title);
+    FILE *pipe = popen(cmd, "r");
+    if (!pipe)
+    {
+        fprintf(fp, "(gagal menjalankan: %s)\n\n", cmd);
+        return;
+    }
+    char buf[512];
+    while (fgets(buf, sizeof(buf), pipe))
+    {
+        fputs(buf, fp);
+    }
+    pclose(pipe);
+    fprintf(fp, "\n");
+}
+
+// Pembanding qsort untuk nilai uint64_t.
+static int cmp_u64(const void *a, const void *b)
+{
+    uint64_t va = *(const uint64_t *)a;
+    uint64_t vb = *(const uint64_t *)b;
+    if (va < vb)
+        return -1;
+    if (va > vb)
+        return 1;
+    return 0;
+}
 
 // Implement timer monotonic berbasis clock_gettime().
 uint64_t iolib_now_ns(void)
 {
-    return 0;
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
 }
 
 // Simpan spesifikasi environment pengujian ke logs/.
 void iolib_save_environment(const char *directory, const char *device)
 {
-    (void)directory;
-    (void)device;
+    const char *dir = (directory && directory[0] != '\0') ? directory : "logs";
+    ensure_dir_exists(dir);
+
+    time_t now = time(NULL);
+    struct tm *tm_now = localtime(&now);
+    char ts_buf[32];
+    strftime(ts_buf, sizeof(ts_buf), "%Y%m%d-%H%M%S", tm_now);
+
+    char dev_name[64];
+    normalize_dev_name(device, dev_name, sizeof(dev_name));
+
+    // Format A4-env-[timestamp].txt
+    char filepath[512];
+    snprintf(filepath, sizeof(filepath), "%s/A4-env-%s.txt", dir, ts_buf);
+
+    FILE *fp = fopen(filepath, "w");
+    if (!fp)
+    {
+        perror("fopen env file");
+        return;
+    }
+
+    fprintf(fp, "Target device: %s\n\n", dev_name);
+    append_cmd_section(fp, "uname -r", "uname -r");
+    append_cmd_section(fp, "lsblk", "lsblk");
+    append_cmd_section(fp, "vm.dirty_ratio & related sysctl",
+                       "sysctl vm.dirty_ratio vm.dirty_background_ratio vm.dirty_bytes vm.dirty_background_bytes 2>/dev/null || cat /proc/sys/vm/dirty_ratio");
+
+    fclose(fp);
 }
 
 // Baca dan cetak metrik sebelum/sesudah workload.
 void iolib_print_metrics(const char *label, const char *device)
 {
-    (void)label;
-    (void)device;
+    long dirty_kb = 0, writeback_kb = 0;
+    if (read_meminfo_dirty_wb(&dirty_kb, &writeback_kb) == 0)
+    {
+        printf("[%s] Dirty: %ld kB | Writeback: %ld kB\n",
+               label ? label : "Metrics", dirty_kb, writeback_kb);
+    }
+
+    char dev_name[64];
+    normalize_dev_name(device, dev_name, sizeof(dev_name));
+
+    unsigned long long w_ios = 0, w_merges = 0, w_sectors = 0;
+    if (read_block_write_stats(dev_name, &w_ios, &w_merges, &w_sectors) == 0)
+    {
+        if (label && strcmp(label, "Sebelum") == 0)
+        {
+            g_prev_block.valid = 1;
+            snprintf(g_prev_block.dev_name, sizeof(g_prev_block.dev_name), "%s", dev_name);
+            g_prev_block.write_ios = w_ios;
+            g_prev_block.write_merges = w_merges;
+            g_prev_block.write_sectors = w_sectors;
+            printf("[%s] /sys/block/%s/stat -> write_ios: %llu, write_merges: %llu, write_sectors: %llu\n",
+                   label, dev_name, w_ios, w_merges, w_sectors);
+        }
+        else if (label && strcmp(label, "Sesudah") == 0 &&
+                 g_prev_block.valid && strcmp(g_prev_block.dev_name, dev_name) == 0)
+        {
+            unsigned long long d_ios = (w_ios >= g_prev_block.write_ios) ? (w_ios - g_prev_block.write_ios) : 0;
+            unsigned long long d_merges = (w_merges >= g_prev_block.write_merges) ? (w_merges - g_prev_block.write_merges) : 0;
+            unsigned long long d_sectors = (w_sectors >= g_prev_block.write_sectors) ? (w_sectors - g_prev_block.write_sectors) : 0;
+            printf("[%s] /sys/block/%s/stat delta -> write_ios: +%llu, write_merges: +%llu, write_sectors: +%llu\n",
+                   label, dev_name, d_ios, d_merges, d_sectors);
+        }
+        else
+        {
+            printf("[%s] /sys/block/%s/stat -> write_ios: %llu, write_merges: %llu, write_sectors: %llu\n",
+                   label ? label : "Metrics", dev_name, w_ios, w_merges, w_sectors);
+        }
+    }
+    fflush(stdout);
 }
 
 // Tulis baris latensi ke CSV; -1 menandai stub belum aktif.
 int iolib_write_latency_csv(const char *scenario, uint64_t op_index, uint64_t latency_ns, uint64_t bytes)
 {
-    (void)scenario;
-    (void)op_index;
-    (void)latency_ns;
-    (void)bytes;
-    return -1;
+    const char *scen = (scenario && scenario[0] != '\0') ? scenario : "default";
+    ensure_dir_exists("logs");
+
+    // Nama scenario aman untuk nama file (ganti pemisah path dengan '_').
+    char safe[128];
+    snprintf(safe, sizeof(safe), "%s", scen);
+    for (char *c = safe; *c; c++)
+    {
+        if (*c == '/' || *c == '\\') *c = '_';
+    }
+
+    if (g_run_id == 0 || strcmp(g_csv_scenario, scen) != 0)
+    {
+        g_run_id = 1;
+        snprintf(g_csv_scenario, sizeof(g_csv_scenario), "%s", scen);
+        snprintf(g_csv_path, sizeof(g_csv_path), "logs/latency-%s.csv", scen);
+        g_csv_header_printed = 0;
+    }
+
+    int file_existed = 0;
+    struct stat st;
+    if (stat(g_csv_path, &st) == 0 && st.st_size > 0)
+    {
+        file_existed = 1;
+    }
+
+    FILE *fp = fopen(g_csv_path, "a");
+    if (!fp)
+        return -1;
+
+    if (!file_existed && !g_csv_header_printed)
+    {
+        fprintf(fp, "run_id,scenario,op_index,latency_ns,bytes\n");
+        printf("Log : %s\n", g_csv_path);
+        g_csv_header_printed = 1;
+    }
+
+    fprintf(fp, "%d,%s,%llu,%llu,%llu\n",
+            g_run_id, scen,
+            (unsigned long long)op_index,
+            (unsigned long long)latency_ns,
+            (unsigned long long)bytes);
+    fflush(fp);
+    fclose(fp);
+    return 0;
 }
 
 void iolib_print_latency_stats(const uint64_t *latencies, size_t count)
 {
-    (void)latencies;
-    (void)count;
+    if (!latencies || count == 0)
+    {
+        printf("Latency stats (ns): no samples\n");
+        return;
+    }
+
+    // Salin array agar urutan/isi array asli tidak berubah.
+    uint64_t *copy = malloc(count * sizeof(uint64_t));
+    if (!copy)
+    {
+        perror("malloc latency stats");
+        return;
+    }
+    memcpy(copy, latencies, count * sizeof(uint64_t));
+    qsort(copy, count, sizeof(uint64_t), cmp_u64);
+
+    double sum = 0.0;
+    for (size_t i = 0; i < count; i++)
+    {
+        sum += (double)copy[i];
+    }
+
+    double mean = sum / (double)count;
+    uint64_t min_val = copy[0];
+    uint64_t max_val = copy[count - 1];
+    uint64_t p50 = copy[(size_t)(0.50 * (double)(count - 1))];
+    uint64_t p95 = copy[(size_t)(0.95 * (double)(count - 1))];
+    uint64_t p99 = copy[(size_t)(0.99 * (double)(count - 1))];
+
+    printf("Latency stats (ns) -> avg: %.2f, min: %llu, max: %llu, p50: %llu, p95: %llu, p99: %llu\n",
+           mean,
+           (unsigned long long)min_val,
+           (unsigned long long)max_val,
+           (unsigned long long)p50,
+           (unsigned long long)p95,
+           (unsigned long long)p99);
+
+    free(copy);
 }
