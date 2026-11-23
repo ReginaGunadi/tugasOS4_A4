@@ -26,6 +26,16 @@ static int g_run_id = 0;
 static char g_csv_path[512] = {0};
 static char g_csv_scenario[128] = {0};
 static int g_csv_header_printed = 0;
+static char g_session_time_stamp[32] = "";
+
+// Set time stamp untuk file log
+static void ensure_session_timestamp(void){
+    if (g_session_time_stamp[0] != '\0') return;
+    time_t now = time(NULL);
+    struct tm tm;
+    localtime_r(&now, &tm);
+    strftime(g_session_time_stamp, sizeof(g_session_time_stamp), "%Y%m%d-%H%M%S", &tm);
+}
 
 // Pastikan direktori output tersedia.
 static void ensure_dir_exists(const char *dir)
@@ -219,53 +229,41 @@ void iolib_print_metrics(const char *label, const char *device)
     fflush(stdout);
 }
 
-// Tulis baris latensi ke CSV; -1 menandai stub belum aktif.
-int iolib_write_latency_csv(const char *scenario, uint64_t op_index, uint64_t latency_ns, uint64_t bytes)
-{
-    const char *scen = (scenario && scenario[0] != '\0') ? scenario : "default";
-    ensure_dir_exists("logs");
+// Bagian 6 : Penulisan Log (CSV)
+// Return 0 apabila berhasil nulis log CSV, -1 kalau file tidak bisa dibuat
+int iolib_write_latency_csv(const char *scenario, uint64_t op_index, uint64_t latency_ns, uint64_t bytes){
+    // Cek apakah scenario benar-benar ada isinya
+    const char *scenario_safe = (scenario && scenario[0] != '\0') ? scenario : "default";
 
-    // Nama scenario aman untuk nama file (ganti pemisah path dengan '_').
-    char safe[128];
-    snprintf(safe, sizeof(safe), "%s", scen);
-    for (char *c = safe; *c; c++)
-    {
-        if (*c == '/' || *c == '\\') *c = '_';
-    }
+    // Kalau ada scenario baru dan run idnya belum dijalankan, kita siapkan direktori, nama, dan skenario penulisan log
+    if (g_run_id == 0 || strcmp(g_csv_scenario, scenario_safe) != 0) {   
+        ensure_dir_exists("../logs");
+        ensure_session_timestamp();
 
-    if (g_run_id == 0 || strcmp(g_csv_scenario, scen) != 0)
-    {
         g_run_id = 1;
-        snprintf(g_csv_scenario, sizeof(g_csv_scenario), "%s", scen);
-        snprintf(g_csv_path, sizeof(g_csv_path), "logs/latency-%s.csv", scen);
+        snprintf(g_csv_scenario, sizeof(g_csv_scenario), "%s", scenario_safe);
+        snprintf(g_csv_path, sizeof(g_csv_path), "../logs/A4-workload-%s-%s.csv", scenario_safe, g_session_time_stamp);
         g_csv_header_printed = 0;
     }
 
-    int file_existed = 0;
+    // Cek apakah file sudah ada dan berisi data agar headernya tidak tercetak ulang
     struct stat st;
-    if (stat(g_csv_path, &st) == 0 && st.st_size > 0)
-    {
-        file_existed = 1;
-    }
+    int file_existed = (stat(g_csv_path, &st) == 0 && st.st_size > 0);
 
-    FILE *fp = fopen(g_csv_path, "a");
-    if (!fp)
-        return -1;
+    // Penulisan file CSV
+    FILE *file_pointer = fopen(g_csv_path, "a");
+    if (!file_pointer) return -1;
 
-    if (!file_existed && !g_csv_header_printed)
-    {
-        fprintf(fp, "run_id,scenario,op_index,latency_ns,bytes\n");
+    if (!file_existed && !g_csv_header_printed){
+        fprintf(file_pointer, "run_id,scenario,op_index,latency_ns,bytes\n");
         printf("Log : %s\n", g_csv_path);
         g_csv_header_printed = 1;
     }
 
-    fprintf(fp, "%d,%s,%llu,%llu,%llu\n",
-            g_run_id, scen,
-            (unsigned long long)op_index,
-            (unsigned long long)latency_ns,
-            (unsigned long long)bytes);
-    fflush(fp);
-    fclose(fp);
+    fprintf(file_pointer, "%d,%s,%llu,%llu,%llu\n", g_run_id, g_csv_scenario, 
+            (unsigned long long)op_index, (unsigned long long)latency_ns, (unsigned long long)bytes);
+    fclose(file_pointer);
+
     return 0;
 }
 
