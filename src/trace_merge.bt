@@ -1,0 +1,34 @@
+#!/usr/bin/env bpftrace
+/*
+ * trace_merge.bt: bandingkan bio yang masuk dengan request yang dikirim.
+ * Pemakaian: sudo bpftrace trace_merge.bt <major> <minor>
+ * Hanya operasi tulis berisi data pada perangkat tersebut yang dihitung.
+ */
+
+BEGIN
+{
+    @dev = (uint64)(($1 << 20) | $2);
+    printf("Memantau %d:%d ... tekan Ctrl-C untuk berhenti.\n", $1, $2);
+}
+
+tracepoint:block:block_bio_queue
+/args->dev == @dev && args->nr_sector > 0 && strcontains(args->rwbs, "W")/
+{
+    @bio_count = count();
+    @bio_sectors = sum(args->nr_sector);
+    @bio_size_kb = hist(args->nr_sector / 2);
+}
+
+tracepoint:block:block_rq_issue
+/args->dev == @dev && args->nr_sector > 0 && strcontains(args->rwbs, "W")/
+{
+    @rq_count = count();
+    @rq_sectors = sum(args->nr_sector);
+    @rq_size_kb = hist(args->nr_sector / 2);
+}
+
+END
+{
+    clear(@dev);
+    printf("\nRasio merge = @bio_count / @rq_count\n");
+}
