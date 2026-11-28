@@ -8,7 +8,7 @@
 uint64_t iolib_now_ns(void);
 
 // Simpan spesifikasi lingkungan sesi ke logs/.
-void iolib_save_environment(const char *directory, const char *device);
+void iolib_save_environment(const char *device);
 
 // Cetak Dirty/Writeback; "Sebelum" menyimpan snapshot dan "Sesudah" delta perangkat.
 void iolib_print_metrics(const char *label, const char *device);

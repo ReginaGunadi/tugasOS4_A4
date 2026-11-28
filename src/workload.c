@@ -296,7 +296,7 @@ int main(int argc, char **argv){
     }
 
     // Simpan kondisi awal sesi dan metrik kernel sebelum beban dimulai.
-    iolib_save_environment(options.dir, options.device);
+    iolib_save_environment(options.device);
     iolib_print_metrics("Sebelum", options.device);
     srand((unsigned int)time(NULL) ^ (unsigned int)getpid());
     start_ns = iolib_now_ns();
@@ -310,6 +310,7 @@ int main(int argc, char **argv){
     print_summary(&options, end_ns - start_ns, latencies);
 
     // CSV ditulis setelah hasil supaya path log muncul di bagian akhir.
+    printf("\n");
     for (uint64_t i = 0; i < options.operation_count; ++i) {
         if (iolib_write_latency_csv(options.mode_name, i, latencies[i], options.block_bytes) != 0) {
             fprintf(stderr, "workload: failed to write latency CSV row\n");
