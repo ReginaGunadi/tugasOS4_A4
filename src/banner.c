@@ -5,8 +5,8 @@
 static void print_usage(FILE *stream, const char *program){
     fprintf(stream, "Penggunaan: %s --dir DIR --size MB --bs KB --mode MODE [opsi]\n", program);
     fputs("  --dir DIR        Direktori uji\n"
-          "  --size MB        Ukuran berkas (MiB)\n"
-          "  --bs KB          Ukuran blok (KiB)\n"
+          "  --size MB        Ukuran berkas (MB)\n"
+          "  --bs KB          Ukuran blok (KB)\n"
           "  --mode MODE      seqwrite | randwrite | seqread | randread\n"
           "  --fsync          Sinkronkan berkas sekali di akhir penulisan\n"
           "  --dev DEVICE     Perangkat blok, contoh: loop0\n"
