@@ -18,7 +18,9 @@ for i in 1 2 3 4 5; do
     for mode in seqwrite randwrite; do
         echo "== run $i: $mode"
 
-        sync    # flush iterasi sebelumnya
+        # flush file sebelumnya dan delete sisa workload.dat sebelumnya
+        rm -f /mnt/lab/workload.dat
+        sync
 
         bpftrace trace_merge.bt ${dev%:*} ${dev#*:} > trace.txt &
         trace=$!
