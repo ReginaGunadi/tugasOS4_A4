@@ -152,10 +152,10 @@ uint64_t iolib_now_ns(void)
     return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
 }
 
-// Simpan spesifikasi environment pengujian ke logs/.
+// Simpan spesifikasi environment pengujian ke folder logs/ di akar proyek.
 void iolib_save_environment(const char *device)
 {
-    const char *dir = "logs";
+    const char *dir = "../logs";
     ensure_dir_exists(dir);
 
     time_t now = time(NULL);
@@ -283,12 +283,12 @@ int iolib_write_latency_csv(const char *scenario, uint64_t op_index, uint64_t la
 
     // Kalau ada scenario baru dan run idnya belum dijalankan, kita siapkan direktori, nama, dan skenario penulisan log
     if (g_run_id == 0 || strcmp(g_csv_scenario, scenario_safe) != 0) {   
-        ensure_dir_exists("logs");
+        ensure_dir_exists("../logs");
         ensure_session_timestamp();
 
         g_run_id = 1;
         snprintf(g_csv_scenario, sizeof(g_csv_scenario), "%s", scenario_safe);
-        snprintf(g_csv_path, sizeof(g_csv_path), "logs/%s-workload-%s-%s.csv", GROUP_ID, scenario_safe, g_session_time_stamp);
+        snprintf(g_csv_path, sizeof(g_csv_path), "../logs/%s-workload-%s-%s.csv", GROUP_ID, scenario_safe, g_session_time_stamp);
         g_csv_header_printed = 0;
     }
 
