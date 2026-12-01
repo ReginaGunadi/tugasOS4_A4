@@ -28,12 +28,12 @@ run: $(BUILD_DIR)/workload
 	./$(BUILD_DIR)/workload
 
 # Jalankan eksperimen A dan simpan ke a_result.txt
-run_a: $(BUILD_DIR)/workload
-	./a.sh | tee a_result.txt
+run_a: $(BUILD_DIR)/uring_cp
+	sudo ./a.sh | tee a_result.txt
 
 # Jalankan eksperimen B dan simpan ke b_result.txt
-run_b: $(BUILD_DIR)/uring_cp
-	./b.sh | tee b_result.txt
+run_b: $(BUILD_DIR)/workload
+	sudo ./b.sh | tee b_result.txt
 
 # Hapus hasil kompilasi.
 clean:
