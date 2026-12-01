@@ -5,14 +5,16 @@ set -e
 
 for i in 1 2 3 4 5; do
     for name in cp uring_cp; do
+
+        # flush dan clear cache iterasi sebelumnya
+        sync; echo 3 > /proc/sys/vm/drop_caches
+        rm -f out.bin
+
         if [ $name = cp ]; then
             cmd="cp --reflink=never source.bin out.bin && sync out.bin"
         else
             cmd="./bin/uring_cp source.bin out.bin > /dev/null"
         fi
-
-        rm -f out.bin
-        sync; echo 3 > /proc/sys/vm/drop_caches
 
         perf stat -x, -o perf.tmp -e duration_time,context-switches -- sh -c "$cmd"
         cmp source.bin out.bin
