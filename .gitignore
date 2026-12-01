@@ -1,0 +1,14 @@
+# Compiled binaries
+bin/
+
+# Experiment logs
+logs/
+
+# Generated test data
+work_a/
+work_b/
+*.dat
+
+# Result files from the make targets
+a_result.txt
+b_result.txt
