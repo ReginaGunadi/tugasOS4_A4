@@ -1,9 +1,6 @@
 # Compiled binaries
 bin/
 
-# Experiment logs
-logs/
-
 # Generated test data
 work_a/
 work_b/
