@@ -1,5 +1,9 @@
 #!/bin/bash
 set -e
+
+# setup bpftrace
+mountpoint -q /sys/kernel/tracing || mount -t tracefs tracefs /sys/kernel/tracing
+
 bash setup_lab.sh   # ini akan setup MOUNT_DIR ke /mnt/lab
 
 # Cleanup setelah exit atau error
