@@ -1,0 +1,19 @@
+Target device: loop0
+
+--- uname -r ---
+6.18.58.1-microsoft-standard-WSL2
+
+--- lsblk ---
+NAME MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+sda    8:0    0 722.9M  1 disk 
+sdb    8:16   0  97.4M  1 disk /usr/src/linux-headers-6.18.58.1-microsoft-standard-WSL2
+sdc    8:32   0     2G  0 disk [SWAP]
+sdd    8:48   0     1T  0 disk /mnt/wslg/distro
+                               /
+
+--- vm.dirty_ratio & related sysctl ---
+vm.dirty_ratio = 20
+vm.dirty_background_ratio = 10
+vm.dirty_bytes = 0
+vm.dirty_background_bytes = 0
+
