@@ -1,0 +1,15 @@
+run 1: cp 8.18982 155
+run 1: uring_cp 8.38819 8913
+run 2: cp 8.9064 155
+run 2: uring_cp 8.56625 11922
+run 3: cp 8.13718 152
+run 3: uring_cp 8.09749 7439
+run 4: cp 7.92379 178
+run 4: uring_cp 8.56431 11000
+run 5: cp 8.59364 196
+run 5: uring_cp 8.3575 14930
+
+cp time (s): total 41.751, avg 8.350, min 7.924, max 8.906
+cp switches: total 836, avg 167.2, min 152, max 196
+uring_cp time (s): total 41.974, avg 8.395, min 8.097, max 8.566
+uring_cp switches: total 54204, avg 10840.8, min 7439, max 14930

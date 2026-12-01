@@ -1,0 +1,496 @@
+Membuat berkas image disk kosong (64 MB)
+Loop device terhubung: /dev/loop0
+Termount dengan /mnt/lab (/dev/loop0)
+== run 1: seqwrite
+=== Kelompok A4 | Tugas 4 - Filesystem dan I/O ===
+
+[Sebelum]
+Dirty             : 40 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 35 398 | write merges 594 | write sectors 1 560 184
+
+[Sesudah]
+Dirty             : 72 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 35 438 | write merges 600 | write sectors 1 640 256
+Selisih loop0     : write ios +40 | write merges +6 | write sectors +80 072
+
+Waktu eksekusi    : 0.283 s
+Throughput        : 138.1 MB/s
+Latensi (ns)      : avg 6 345 | min 2 156 | max 16 357 089 | p50 3 463 | p95 8 655 | p99 21 285
+
+Log               : logs/A4-workload-seqwrite-20261201-135718.csv
+Memantau 7:0 ... tekan Ctrl-C untuk berhenti.
+
+Rasio merge = @bio_count / @rq_count
+
+
+@bio_count: 17
+@bio_sectors: 88256
+@bio_size_kb:
+[4, 8)                 9 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[8, 16)                0 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)             0 |                                                    |
+[512, 1K)              0 |                                                    |
+[1K, 2K)               1 |@@@@@                                               |
+[2K, 4K)               1 |@@@@@                                               |
+[4K, 8K)               4 |@@@@@@@@@@@@@@@@@@@@@@@                             |
+[8K, 16K)              2 |@@@@@@@@@@@                                         |
+
+@rq_count: 41
+@rq_sectors: 88256
+@rq_size_kb:
+[4, 8)                 2 |@@@                                                 |
+[8, 16)                0 |                                                    |
+[16, 32)               1 |@                                                   |
+[32, 64)               0 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)             3 |@@@@@                                               |
+[512, 1K)              6 |@@@@@@@@@@@                                         |
+[1K, 2K)              28 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[2K, 4K)               1 |@                                                   |
+
+Merge ratio: 0.41
+== run 1: randwrite
+=== Kelompok A4 | Tugas 4 - Filesystem dan I/O ===
+
+[Sebelum]
+Dirty             : 76 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 35 448 | write merges 606 | write sectors 1 640 376
+
+[Sesudah]
+Dirty             : 64 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 37 858 | write merges 619 | write sectors 1 691 168
+Selisih loop0     : write ios +2 410 | write merges +13 | write sectors +50 792
+
+Waktu eksekusi    : 0.514 s
+Throughput        : 76.0 MB/s
+Latensi (ns)      : avg 6 110 | min 1 038 | max 4 208 027 | p50 3 984 | p95 13 395 | p99 33 717
+
+Log               : logs/A4-workload-randwrite-20261201-135726.csv
+Memantau 7:0 ... tekan Ctrl-C untuk berhenti.
+
+Rasio merge = @bio_count / @rq_count
+
+
+@bio_count: 2423
+@bio_sectors: 50792
+@bio_size_kb:
+[4, 8)               963 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[8, 16)              882 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@     |
+[16, 32)             490 |@@@@@@@@@@@@@@@@@@@@@@@@@@                          |
+[32, 64)              86 |@@@@                                                |
+[64, 128)              2 |                                                    |
+
+@rq_count: 2410
+@rq_sectors: 50792
+@rq_size_kb:
+[4, 8)               948 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[8, 16)              882 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@    |
+[16, 32)             491 |@@@@@@@@@@@@@@@@@@@@@@@@@@                          |
+[32, 64)              87 |@@@@                                                |
+[64, 128)              2 |                                                    |
+
+Merge ratio: 1.01
+== run 2: seqwrite
+=== Kelompok A4 | Tugas 4 - Filesystem dan I/O ===
+
+[Sebelum]
+Dirty             : 84 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 37 866 | write merges 627 | write sectors 1 691 288
+
+[Sesudah]
+Dirty             : 36 kB
+Writeback         : 32 kB
+loop0 stat        : write ios 37 912 | write merges 632 | write sectors 1 771 344
+Selisih loop0     : write ios +46 | write merges +5 | write sectors +80 056
+
+Waktu eksekusi    : 0.275 s
+Throughput        : 141.9 MB/s
+Latensi (ns)      : avg 5 953 | min 2 166 | max 13 874 859 | p50 3 134 | p95 9 573 | p99 24 438
+
+Log               : logs/A4-workload-seqwrite-20261201-135734.csv
+Memantau 7:0 ... tekan Ctrl-C untuk berhenti.
+
+Rasio merge = @bio_count / @rq_count
+
+
+@bio_count: 22
+@bio_sectors: 80056
+@bio_size_kb:
+[4, 8)                 7 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@       |
+[8, 16)                0 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)             0 |                                                    |
+[512, 1K)              1 |@@@@@@                                              |
+[1K, 2K)               8 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[2K, 4K)               2 |@@@@@@@@@@@@@                                       |
+[4K, 8K)               3 |@@@@@@@@@@@@@@@@@@@                                 |
+[8K, 16K)              1 |@@@@@@                                              |
+
+@rq_count: 46
+@rq_sectors: 80056
+@rq_size_kb:
+[4, 8)                 1 |@@                                                  |
+[8, 16)                0 |                                                    |
+[16, 32)               1 |@@                                                  |
+[32, 64)               0 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             1 |@@                                                  |
+[256, 512)             2 |@@@@                                                |
+[512, 1K)             18 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@            |
+[1K, 2K)              23 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+Merge ratio: 0.48
+== run 2: randwrite
+=== Kelompok A4 | Tugas 4 - Filesystem dan I/O ===
+
+[Sebelum]
+Dirty             : 84 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 37 920 | write merges 639 | write sectors 1 771 456
+
+[Sesudah]
+Dirty             : 108 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 40 305 | write merges 653 | write sectors 1 822 656
+Selisih loop0     : write ios +2 385 | write merges +14 | write sectors +51 200
+
+Waktu eksekusi    : 0.560 s
+Throughput        : 69.8 MB/s
+Latensi (ns)      : avg 4 518 | min 1 014 | max 548 071 | p50 3 461 | p95 10 485 | p99 23 336
+
+Log               : logs/A4-workload-randwrite-20261201-135742.csv
+Memantau 7:0 ... tekan Ctrl-C untuk berhenti.
+
+Rasio merge = @bio_count / @rq_count
+
+
+@bio_count: 2399
+@bio_sectors: 51200
+@bio_size_kb:
+[4, 8)               916 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[8, 16)              915 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ |
+[16, 32)             474 |@@@@@@@@@@@@@@@@@@@@@@@@@@                          |
+[32, 64)              91 |@@@@@                                               |
+[64, 128)              3 |                                                    |
+
+@rq_count: 2385
+@rq_sectors: 51200
+@rq_size_kb:
+[4, 8)               901 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ |
+[8, 16)              915 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[16, 32)             474 |@@@@@@@@@@@@@@@@@@@@@@@@@@                          |
+[32, 64)              92 |@@@@@                                               |
+[64, 128)              3 |                                                    |
+
+Merge ratio: 1.01
+== run 3: seqwrite
+=== Kelompok A4 | Tugas 4 - Filesystem dan I/O ===
+
+[Sebelum]
+Dirty             : 56 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 40 313 | write merges 661 | write sectors 1 822 776
+
+[Sesudah]
+Dirty             : 112 kB
+Writeback         : 88 kB
+loop0 stat        : write ios 40 368 | write merges 667 | write sectors 1 902 832
+Selisih loop0     : write ios +55 | write merges +6 | write sectors +80 056
+
+Waktu eksekusi    : 0.275 s
+Throughput        : 142.2 MB/s
+Latensi (ns)      : avg 5 777 | min 2 159 | max 12 775 824 | p50 3 005 | p95 8 502 | p99 24 596
+
+Log               : logs/A4-workload-seqwrite-20261201-135750.csv
+Memantau 7:0 ... tekan Ctrl-C untuk berhenti.
+
+Rasio merge = @bio_count / @rq_count
+
+
+@bio_count: 30
+@bio_sectors: 80056
+@bio_size_kb:
+[4, 8)                 7 |@@@@@@@@@@@@@@@@@@@@@@@@@@                          |
+[8, 16)                0 |                                                    |
+[16, 32)               1 |@@@                                                 |
+[32, 64)               0 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             1 |@@@                                                 |
+[256, 512)             0 |                                                    |
+[512, 1K)              1 |@@@                                                 |
+[1K, 2K)              14 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[2K, 4K)               5 |@@@@@@@@@@@@@@@@@@                                  |
+[4K, 8K)               1 |@@@                                                 |
+
+@rq_count: 55
+@rq_sectors: 80056
+@rq_size_kb:
+[4, 8)                 1 |@                                                   |
+[8, 16)                1 |@                                                   |
+[16, 32)               1 |@                                                   |
+[32, 64)               0 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             4 |@@@@@@@                                             |
+[256, 512)             3 |@@@@@                                               |
+[512, 1K)             27 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[1K, 2K)              18 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                  |
+
+Merge ratio: 0.55
+== run 3: randwrite
+=== Kelompok A4 | Tugas 4 - Filesystem dan I/O ===
+
+[Sebelum]
+Dirty             : 104 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 40 376 | write merges 674 | write sectors 1 902 944
+
+[Sesudah]
+Dirty             : 60 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 42 761 | write merges 688 | write sectors 1 954 144
+Selisih loop0     : write ios +2 385 | write merges +14 | write sectors +51 200
+
+Waktu eksekusi    : 0.514 s
+Throughput        : 76.0 MB/s
+Latensi (ns)      : avg 7 891 | min 1 070 | max 1 765 008 | p50 4 544 | p95 20 430 | p99 46 402
+
+Log               : logs/A4-workload-randwrite-20261201-135758.csv
+Memantau 7:0 ... tekan Ctrl-C untuk berhenti.
+
+Rasio merge = @bio_count / @rq_count
+
+
+@bio_count: 2399
+@bio_sectors: 51200
+@bio_size_kb:
+[4, 8)               916 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[8, 16)              915 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ |
+[16, 32)             474 |@@@@@@@@@@@@@@@@@@@@@@@@@@                          |
+[32, 64)              91 |@@@@@                                               |
+[64, 128)              3 |                                                    |
+
+@rq_count: 2385
+@rq_sectors: 51200
+@rq_size_kb:
+[4, 8)               901 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ |
+[8, 16)              915 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[16, 32)             474 |@@@@@@@@@@@@@@@@@@@@@@@@@@                          |
+[32, 64)              92 |@@@@@                                               |
+[64, 128)              3 |                                                    |
+
+Merge ratio: 1.01
+== run 4: seqwrite
+=== Kelompok A4 | Tugas 4 - Filesystem dan I/O ===
+
+[Sebelum]
+Dirty             : 108 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 42 769 | write merges 696 | write sectors 1 954 264
+
+[Sesudah]
+Dirty             : 0 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 42 818 | write merges 701 | write sectors 2 034 320
+Selisih loop0     : write ios +49 | write merges +5 | write sectors +80 056
+
+Waktu eksekusi    : 0.383 s
+Throughput        : 101.9 MB/s
+Latensi (ns)      : avg 10 074 | min 4 158 | max 24 504 879 | p50 5 786 | p95 14 405 | p99 36 329
+
+Log               : logs/A4-workload-seqwrite-20261201-135806.csv
+Memantau 7:0 ... tekan Ctrl-C untuk berhenti.
+
+Rasio merge = @bio_count / @rq_count
+
+
+@bio_count: 23
+@bio_sectors: 80056
+@bio_size_kb:
+[4, 8)                 7 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                |
+[8, 16)                0 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)             0 |                                                    |
+[512, 1K)              1 |@@@@@                                               |
+[1K, 2K)              10 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[2K, 4K)               1 |@@@@@                                               |
+[4K, 8K)               3 |@@@@@@@@@@@@@@@                                     |
+[8K, 16K)              1 |@@@@@                                               |
+
+@rq_count: 49
+@rq_sectors: 80056
+@rq_size_kb:
+[4, 8)                 1 |@@                                                  |
+[8, 16)                0 |                                                    |
+[16, 32)               1 |@@                                                  |
+[32, 64)               0 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             1 |@@                                                  |
+[256, 512)             3 |@@@@@@                                              |
+[512, 1K)             23 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[1K, 2K)              20 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@       |
+
+Merge ratio: 0.47
+== run 4: randwrite
+=== Kelompok A4 | Tugas 4 - Filesystem dan I/O ===
+
+[Sebelum]
+Dirty             : 56 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 42 826 | write merges 708 | write sectors 2 034 432
+
+[Sesudah]
+Dirty             : 12 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 45 250 | write merges 722 | write sectors 2 085 568
+Selisih loop0     : write ios +2 424 | write merges +14 | write sectors +51 136
+
+Waktu eksekusi    : 0.595 s
+Throughput        : 65.6 MB/s
+Latensi (ns)      : avg 4 372 | min 1 020 | max 298 621 | p50 3 402 | p95 9 998 | p99 21 680
+
+Log               : logs/A4-workload-randwrite-20261201-135814.csv
+Memantau 7:0 ... tekan Ctrl-C untuk berhenti.
+
+Rasio merge = @bio_count / @rq_count
+
+
+@bio_count: 2438
+@bio_sectors: 51136
+@bio_size_kb:
+[4, 8)               943 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[8, 16)              904 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@   |
+[16, 32)             508 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@                        |
+[32, 64)              83 |@@@@                                                |
+
+@rq_count: 2424
+@rq_sectors: 51136
+@rq_size_kb:
+[4, 8)               928 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[8, 16)              904 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  |
+[16, 32)             508 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@                        |
+[32, 64)              84 |@@@@                                                |
+
+Merge ratio: 1.01
+== run 5: seqwrite
+=== Kelompok A4 | Tugas 4 - Filesystem dan I/O ===
+
+[Sebelum]
+Dirty             : 84 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 45 258 | write merges 730 | write sectors 2 085 688
+
+[Sesudah]
+Dirty             : 40 kB
+Writeback         : 72 kB
+loop0 stat        : write ios 45 305 | write merges 735 | write sectors 2 165 744
+Selisih loop0     : write ios +47 | write merges +5 | write sectors +80 056
+
+Waktu eksekusi    : 0.284 s
+Throughput        : 137.4 MB/s
+Latensi (ns)      : avg 6 667 | min 2 160 | max 17 495 640 | p50 3 122 | p95 10 664 | p99 26 271
+
+Log               : logs/A4-workload-seqwrite-20261201-135822.csv
+Memantau 7:0 ... tekan Ctrl-C untuk berhenti.
+
+Rasio merge = @bio_count / @rq_count
+
+
+@bio_count: 21
+@bio_sectors: 80056
+@bio_size_kb:
+[4, 8)                 7 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@       |
+[8, 16)                0 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)             1 |@@@@@@                                              |
+[512, 1K)              0 |                                                    |
+[1K, 2K)               8 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[2K, 4K)               2 |@@@@@@@@@@@@@                                       |
+[4K, 8K)               1 |@@@@@@                                              |
+[8K, 16K)              2 |@@@@@@@@@@@@@                                       |
+
+@rq_count: 47
+@rq_sectors: 80056
+@rq_size_kb:
+[4, 8)                 1 |@@                                                  |
+[8, 16)                0 |                                                    |
+[16, 32)               2 |@@@@                                                |
+[32, 64)               0 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             1 |@@                                                  |
+[256, 512)             1 |@@                                                  |
+[512, 1K)             20 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@     |
+[1K, 2K)              22 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+Merge ratio: 0.45
+== run 5: randwrite
+=== Kelompok A4 | Tugas 4 - Filesystem dan I/O ===
+
+[Sebelum]
+Dirty             : 56 kB
+Writeback         : 0 kB
+loop0 stat        : write ios 45 313 | write merges 742 | write sectors 2 165 856
+
+[Sesudah]
+Dirty             : 68 kB
+Writeback         : 28 kB
+loop0 stat        : write ios 47 720 | write merges 756 | write sectors 2 217 168
+Selisih loop0     : write ios +2 407 | write merges +14 | write sectors +51 312
+
+Waktu eksekusi    : 0.496 s
+Throughput        : 78.8 MB/s
+Latensi (ns)      : avg 6 738 | min 1 023 | max 2 703 824 | p50 4 205 | p95 16 201 | p99 34 358
+
+Log               : logs/A4-workload-randwrite-20261201-135830.csv
+Memantau 7:0 ... tekan Ctrl-C untuk berhenti.
+
+Rasio merge = @bio_count / @rq_count
+
+
+@bio_count: 2421
+@bio_sectors: 51312
+@bio_size_kb:
+[4, 8)               927 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[8, 16)              916 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ |
+[16, 32)             487 |@@@@@@@@@@@@@@@@@@@@@@@@@@@                         |
+[32, 64)              90 |@@@@@                                               |
+[64, 128)              1 |                                                    |
+
+@rq_count: 2407
+@rq_sectors: 51312
+@rq_size_kb:
+[4, 8)               912 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ |
+[8, 16)              916 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[16, 32)             487 |@@@@@@@@@@@@@@@@@@@@@@@@@@@                         |
+[32, 64)              91 |@@@@@                                               |
+[64, 128)              1 |                                                    |
+
+Merge ratio: 1.01
+
+seqwrite bio: total 113, avg 22.6, min 17, max 30
+seqwrite request: total 238, avg 47.6, min 41, max 55
+seqwrite ratio: avg 0.47, min 0.41, max 0.55 (5 runs)
+randwrite bio: total 12080, avg 2416.0, min 2399, max 2438
+randwrite request: total 12011, avg 2402.2, min 2385, max 2424
+randwrite ratio: avg 1.01, min 1.01, max 1.01 (5 runs)
+Berhasil unmount dengan /mnt/lab
+Loop device dilepas: /dev/loop0
+Menghapus image disk (64 MB)
