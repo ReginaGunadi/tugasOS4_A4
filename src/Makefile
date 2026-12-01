@@ -75,4 +75,4 @@ run_big: check_mode $(BUILD_DIR)/workload
 
 # Hapus hasil kompilasi.
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -rf $(BUILD_DIR) ../work_a
