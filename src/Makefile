@@ -1,7 +1,7 @@
 CC          = gcc
 CFLAGS      = -Wall -Wextra -O2 -std=gnu11
 BUILD_DIR   = bin
-LDLIBS      = -lpthread -lm -luring
+LDLIBS      = -lpthread -lm
 
 # Sumber bersama yang ditautkan ke setiap program.
 COMMON_SRCS = iolib.c banner.c
@@ -24,16 +24,13 @@ $(BUILD_DIR)/%: %.c $(COMMON_SRCS) $(COMMON_HDRS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $< $(COMMON_SRCS) -o $@ $(LDLIBS)
 
 # Jalankan program workload utama.
+$(BUILD_DIR)/uring_cp: LDLIBS += -luring
+
+DEV ?= $(filter /dev/%,$(shell findmnt -n -o SOURCE --target .. 2>/dev/null))
+RUN_ARGS ?= --dir ./work_a --size 200 --bs 4 --mode seqwrite --fsync $(if $(strip $(DEV)),--dev "$(DEV)")
+
 run: $(BUILD_DIR)/workload
-	./$(BUILD_DIR)/workload
-
-# Jalankan eksperimen A dan simpan ke a_result.txt
-run_a: $(BUILD_DIR)/uring_cp
-	sudo ./a.sh | tee a_result.txt
-
-# Jalankan eksperimen B dan simpan ke b_result.txt
-run_b: $(BUILD_DIR)/workload
-	sudo ./b.sh | tee b_result.txt
+	cd .. && mkdir -p work_a && "$(abspath $<)" $(RUN_ARGS)
 
 # Hapus hasil kompilasi.
 clean:
